@@ -69,6 +69,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo / Showcase Mode
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, demo accounts (*@ghurbo.demo) are blocked from destructive
+    | (DELETE) actions so the public showcase stays read-only.
+    |
+    */
+
+    'demo_mode' => (bool) env('DEMO_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

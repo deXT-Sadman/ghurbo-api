@@ -21,6 +21,8 @@ class Booking extends Model
         'user_id',
         'departure_id',
         'status',
+        'seats',
+        'traveler_details',
         'total_amount',
         'hold_expires_at',
     ];
@@ -28,9 +30,19 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
+            'seats' => 'integer',
+            'traveler_details' => 'array',
             'total_amount' => 'decimal:2',
             'hold_expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * A booking can still be cancelled while pending payment or confirmed.
+     */
+    public function isCancellable(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING_PAYMENT, self::STATUS_CONFIRMED], true);
     }
 
     public function user(): BelongsTo

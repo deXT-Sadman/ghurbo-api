@@ -21,9 +21,11 @@ class BangladeshTourSeeder extends Seeder
                 ['slug' => $destinationSlug],
                 [
                     'name' => $destination['name'],
+                    'division' => $destination['division'],
                     'description' => $destination['description'],
                     'image_url' => $destination['image_url'],
                     'is_active' => true,
+                    'is_featured' => $destination['is_featured'] ?? false,
                 ],
             );
 
@@ -42,19 +44,29 @@ class BangladeshTourSeeder extends Seeder
                 );
 
                 foreach ($package['departures'] as $departure) {
-                    PackageDeparture::updateOrCreate(
-                        [
+                    // Match by date (not the raw timestamp) so re-seeding stays idempotent.
+                    $existing = PackageDeparture::where('package_id', $packageModel->id)
+                        ->whereDate('start_date', $departure['start_date'])
+                        ->first();
+
+                    if ($existing) {
+                        $existing->update([
+                            'end_date' => $departure['end_date'],
+                            'seats_total' => $departure['seats_total'],
+                            'price' => $package['price'],
+                            'status' => 'open',
+                        ]);
+                    } else {
+                        PackageDeparture::create([
                             'package_id' => $packageModel->id,
                             'start_date' => $departure['start_date'],
-                        ],
-                        [
                             'end_date' => $departure['end_date'],
                             'seats_total' => $departure['seats_total'],
                             'seats_available' => $departure['seats_total'],
                             'price' => $package['price'],
                             'status' => 'open',
-                        ],
-                    );
+                        ]);
+                    }
                 }
 
                 foreach ($package['reviews'] as $index => $review) {
@@ -93,6 +105,8 @@ class BangladeshTourSeeder extends Seeder
         return [
             'coxs-bazar' => [
                 'name' => "Cox's Bazar",
+                'division' => 'Chattogram',
+                'is_featured' => true,
                 'description' => 'Home to the longest natural sea beach in the world.',
                 'image_url' => $image("Cox's Bazar beach sunset Bangladesh"),
                 'packages' => [
@@ -129,6 +143,8 @@ class BangladeshTourSeeder extends Seeder
             ],
             'sundarbans' => [
                 'name' => 'Sundarbans',
+                'division' => 'Khulna',
+                'is_featured' => true,
                 'description' => 'The largest mangrove forest on earth, home of the Royal Bengal Tiger.',
                 'image_url' => $image('Sundarbans mangrove forest boat Bangladesh'),
                 'packages' => [
@@ -164,6 +180,8 @@ class BangladeshTourSeeder extends Seeder
             ],
             'sylhet' => [
                 'name' => 'Sylhet',
+                'division' => 'Sylhet',
+                'is_featured' => true,
                 'description' => 'Rolling tea gardens, rivers and shrines in the green heart of Bangladesh.',
                 'image_url' => $image('Sylhet tea garden green hills Bangladesh'),
                 'packages' => [
@@ -199,6 +217,8 @@ class BangladeshTourSeeder extends Seeder
             ],
             'bandarban' => [
                 'name' => 'Bandarban',
+                'division' => 'Chattogram',
+                'is_featured' => true,
                 'description' => 'The highest peaks and most rugged hill tracts of Bangladesh.',
                 'image_url' => $image('Bandarban hill tracts mountains Bangladesh'),
                 'packages' => [
@@ -234,6 +254,8 @@ class BangladeshTourSeeder extends Seeder
             ],
             'saint-martins-island' => [
                 'name' => "Saint Martin's Island",
+                'division' => 'Chattogram',
+                'is_featured' => false,
                 'description' => "Bangladesh's only coral island with crystal-clear water.",
                 'image_url' => $image("Saint Martin's Island clear water beach Bangladesh"),
                 'packages' => [
@@ -268,6 +290,8 @@ class BangladeshTourSeeder extends Seeder
             ],
             'sajek-valley' => [
                 'name' => 'Sajek Valley',
+                'division' => 'Chattogram',
+                'is_featured' => true,
                 'description' => 'The land of clouds in the Rangamati hill district.',
                 'image_url' => $image('Sajek Valley clouds hills Bangladesh'),
                 'packages' => [
