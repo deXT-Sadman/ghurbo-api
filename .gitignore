@@ -1,0 +1,28 @@
+# Dependencies
+/vendor
+/node_modules
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Storage (logs, cache, sessions, compiled views)
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+!/storage/logs/.gitignore
+!/storage/framework/cache/.gitignore
+!/storage/framework/sessions/.gitignore
+!/storage/framework/views/.gitignore
+
+# Build / cache
+/public/build
+/public/hot
+/bootstrap/cache/*.php
+
+# IDE / OS
+.idea
+.vscode
+.DS_Store
